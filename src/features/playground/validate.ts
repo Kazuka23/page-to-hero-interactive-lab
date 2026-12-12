@@ -1,14 +1,14 @@
 import { parseFragment, type DefaultTreeAdapterMap } from 'parse5';
 import postcss from 'postcss';
 import type { Exercise, Rule } from '../../content/exercises';
-import { MAX_SOURCE_LENGTH } from './preview';
+import { MAX_SOURCE_LENGTH, safeCss, safeHtml } from './preview';
 
 type Node = DefaultTreeAdapterMap['node'];
 type Draft = { html: string; css: string };
 export type CheckResult = { status: 'passed' | 'revision' | 'error'; messages: string[] };
 
 function elementText(source: string, tag: string): string | undefined {
-  const root = parseFragment(source);
+  const root = parseFragment(safeHtml(source));
   const collect = (node: Node): string => node.nodeName === '#text' && 'value' in node ? node.value : 'childNodes' in node ? node.childNodes.map(collect).join('') : '';
   const find = (node: Node): string | undefined => {
     if ('tagName' in node && node.tagName === tag) return collect(node).trim();
@@ -36,7 +36,8 @@ function canonicalValue(property: string, value: string): string {
 }
 
 function effectiveCss(source: string, selector: string, property: string): string | undefined {
-  const root = postcss.parse(source);
+  postcss.parse(source); // Preserve syntax errors for actionable feedback.
+  const root = postcss.parse(safeCss(source)); // Check only declarations shown in the preview.
   let winner: { value: string; important: boolean; specificity: number; order: number } | undefined;
   let order = 0;
   root.walkRules(rule => {

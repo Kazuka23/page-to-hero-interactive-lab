@@ -23,6 +23,7 @@ describe('M03 validation', () => {
     expect(check('1.2-challenge', '<h1>Baru</h1><p>Paragraf awal.</p>').messages).toContain('Ubah isi <p> menjadi paragraf yang tidak kosong.');
     expect(check('1.2-challenge', '<h1>Baru</h1><p>Isi baru.</p>').status).toBe('passed');
     expect(check('1.2-practice', '<h1> </h1><p>Paragraf awal.</p>').status).toBe('revision');
+    expect(check('1.2-practice', '<a href="https://example.test"><h1>Judul tersembunyi</h1></a>').status).toBe('revision');
   });
   it('uses the winning CSS declaration and rejects malformed CSS', () => {
     const html = exercise('1.3-challenge').starter.html;
@@ -32,6 +33,8 @@ describe('M03 validation', () => {
     expect(check('1.3-practice', html, 'h1 { color: red; }').status).toBe('passed');
     expect(check('1.3-practice', html, 'h1 { color: rgb(29, 78, 216); }').status).toBe('revision');
     expect(check('1.3-practice', html, 'h1 { color: notacolor; }').status).toBe('revision');
+    expect(check('1.3-practice', html, '@media print { h1 { color: red; } }').status).toBe('revision');
+    expect(check('1.3-practice', html, '@supports (display: grid) { h1 { color: red; } }').status).toBe('revision');
     expect(check('1.3-practice', html, 'h1 { color: red').status).toBe('error');
   });
   it('limits each input and never evaluates script text', () => {

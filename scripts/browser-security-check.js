@@ -1,6 +1,7 @@
 async page => {
+  const base = 'http://127.0.0.1:4173';
   await page.setViewportSize({ width: 1400, height: 900 });
-  await page.goto('http://127.0.0.1:5173/learn/01/1.2');
+  await page.goto(`${base}/learn/01/1.2`);
   await page.getByRole('tab', { name: 'Latihan' }).click();
   const requests = [];
   page.on('request', request => { if (request.url().includes('example.invalid')) requests.push(request.url()); });
@@ -29,7 +30,7 @@ async page => {
   await page.waitForTimeout(700);
   cssResult.externalRequests = requests.slice();
   if (htmlResult.heading !== 1 || htmlResult.script || htmlResult.image || htmlResult.link || htmlResult.form || htmlResult.sandbox !== '' || !htmlResult.parentStorageBlocked || htmlResult.parentMarker || htmlResult.externalRequests.length || cssResult.script || cssResult.parentMarker || cssResult.externalRequests.length) throw Error(JSON.stringify({ htmlResult, cssResult }));
-  await page.goto('http://127.0.0.1:5173/learn/01/1.3');
+  await page.goto(`${base}/learn/01/1.3`);
   await page.getByRole('tab', { name: 'Latihan' }).click();
   await page.getByRole('button', { name: 'CSS' }).click();
   await page.getByRole('textbox', { name: 'Editor CSS' }).fill('h1 { color: red; }');
