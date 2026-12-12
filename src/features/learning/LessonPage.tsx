@@ -4,9 +4,12 @@ import { Panel } from '../../components/ui';
 import { units, unitPath } from '../../content/curriculum';
 import { adjacentUnits, lessonFor, type Lesson, type LessonBlock, type SectionKind } from '../../content/lessons';
 import { exercises } from '../../content/exercises';
+import { guides } from '../../content/guides';
 import { c1Checkpoint } from '../../content/checkpoints';
 import { Playground } from '../playground/Playground';
+import { PortfolioBrief } from '../portfolio/Portfolio';
 import { Activity } from './Activities';
+import { Guide } from './Guide';
 import { NotFound } from './Pages';
 
 const labels: Record<SectionKind, string> = { learn: 'Pelajari', practice: 'Latihan', challenge: 'Tantangan' };
@@ -41,6 +44,8 @@ function LessonReader({ lesson }: { lesson: Lesson }) {
     {lesson.sections.map(section => <div key={section.kind} id={`panel-${lesson.unitId}-${section.kind}`} role="tabpanel" aria-labelledby={`tab-${lesson.unitId}-${section.kind}`} tabIndex={0} hidden={active !== section.kind}>
       {section.status === 'content' ? <div className="lesson-content">{section.blocks.map((block, index) => <ContentBlock key={index} block={block} />)}</div> :
        section.status === 'activity' ? <Activity type={section.activity} /> :
+       section.status === 'guide' ? <Guide guide={guides.find(item => item.id === section.guideId)!} /> :
+       section.status === 'worksheet' ? <PortfolioBrief /> :
        section.status === 'exercise' ? active === section.kind && <><Playground exercise={exercises.find(item => item.id === section.exerciseId)!} />{section.exerciseId === 'c1-challenge' && <div className="checkpoint-note"><h2>Penilaian tutor C1</h2><p>{c1Checkpoint.oralPrompt}</p><p>{c1Checkpoint.assessment}</p></div>}</> : <>
         <h2>{labels[section.kind]} · Belum tersedia</h2>
         <p>{section.message}</p>

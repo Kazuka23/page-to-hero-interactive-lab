@@ -1,4 +1,4 @@
-export interface Module { id: string; order: number; title: string; description: string; competencyId: string; unitIds: string[] }
+﻿export interface Module { id: string; order: number; title: string; description: string; competencyId: string; unitIds: string[] }
 export interface Unit { id: string; moduleId: string; order: number; title: string; status: 'available' | 'placeholder' }
 export const modules: Module[] = [
   {
@@ -115,154 +115,154 @@ export const units: Unit[] = [
     "moduleId": "02",
     "order": 1,
     "title": "Code Editor",
-    "status": "placeholder"
+    "status": "available"
   },
   {
     "id": "2.2",
     "moduleId": "02",
     "order": 2,
     "title": "Project Structure",
-    "status": "placeholder"
+    "status": "available"
   },
   {
     "id": "2.3",
     "moduleId": "02",
     "order": 3,
     "title": "Local Preview",
-    "status": "placeholder"
+    "status": "available"
   },
   {
     "id": "2.4",
     "moduleId": "02",
     "order": 4,
     "title": "AI Coding Assistant",
-    "status": "placeholder"
+    "status": "available"
   },
   {
     "id": "2.5",
     "moduleId": "02",
     "order": 5,
     "title": "Development Workflow",
-    "status": "placeholder"
+    "status": "available"
   },
   {
     "id": "3.1",
     "moduleId": "03",
     "order": 1,
     "title": "Portfolio Planning",
-    "status": "placeholder"
+    "status": "available"
   },
   {
     "id": "3.2",
     "moduleId": "03",
     "order": 2,
     "title": "Landing Page Anatomy",
-    "status": "placeholder"
+    "status": "available"
   },
   {
     "id": "3.3",
     "moduleId": "03",
     "order": 3,
     "title": "UI Design Fundamentals",
-    "status": "placeholder"
+    "status": "available"
   },
   {
     "id": "3.4",
     "moduleId": "03",
     "order": 4,
     "title": "Prompting Fundamentals",
-    "status": "placeholder"
+    "status": "available"
   },
   {
     "id": "3.5",
     "moduleId": "03",
     "order": 5,
     "title": "AI-Assisted Implementation",
-    "status": "placeholder"
+    "status": "available"
   },
   {
     "id": "3.6",
     "moduleId": "03",
     "order": 6,
     "title": "Iteration & Review",
-    "status": "placeholder"
+    "status": "available"
   },
   {
     "id": "4.1",
     "moduleId": "04",
     "order": 1,
     "title": "Code Navigation",
-    "status": "placeholder"
+    "status": "available"
   },
   {
     "id": "4.2",
     "moduleId": "04",
     "order": 2,
     "title": "Content Editing",
-    "status": "placeholder"
+    "status": "available"
   },
   {
     "id": "4.3",
     "moduleId": "04",
     "order": 3,
     "title": "Image Management",
-    "status": "placeholder"
+    "status": "available"
   },
   {
     "id": "4.4",
     "moduleId": "04",
     "order": 4,
     "title": "CSS Customization",
-    "status": "placeholder"
+    "status": "available"
   },
   {
     "id": "4.5",
     "moduleId": "04",
     "order": 5,
     "title": "Links & Navigation",
-    "status": "placeholder"
+    "status": "available"
   },
   {
     "id": "4.6",
     "moduleId": "04",
     "order": 6,
     "title": "Basic Troubleshooting",
-    "status": "placeholder"
+    "status": "available"
   },
   {
     "id": "5.1",
     "moduleId": "05",
     "order": 1,
     "title": "Website Testing",
-    "status": "placeholder"
+    "status": "available"
   },
   {
     "id": "5.2",
     "moduleId": "05",
     "order": 2,
     "title": "Git & GitHub Basics",
-    "status": "placeholder"
+    "status": "available"
   },
   {
     "id": "5.3",
     "moduleId": "05",
     "order": 3,
     "title": "Website Deployment",
-    "status": "placeholder"
+    "status": "available"
   },
   {
     "id": "5.4",
     "moduleId": "05",
     "order": 4,
     "title": "Website Updates",
-    "status": "placeholder"
+    "status": "available"
   },
   {
     "id": "5.5",
     "moduleId": "05",
     "order": 5,
     "title": "Final Project Handover",
-    "status": "placeholder"
+    "status": "available"
   }
 ];
 export const unitPath = (unit: Unit) => '/learn/' + unit.moduleId + '/' + unit.id;

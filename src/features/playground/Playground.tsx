@@ -34,7 +34,7 @@ function CodeEditor({ file, value, onChange, label }: { file: FileKind; value: s
 
 export function Playground({ exercise }: { exercise: Exercise }) {
   const [draft, setCurrentDraft] = useState<Draft>(() => getDraft(exercise.id) ?? { ...exercise.starter });
-  const [file, setFile] = useState<FileKind>('html');
+  const [file, setFile] = useState<FileKind>(() => exercise.rules.every(rule => rule.kind === 'css-property-changed') ? 'css' : 'html');
   const [viewMode, setViewMode] = useState<'code' | 'preview'>('code');
   const [preview, setPreview] = useState(() => previewDocument(draft.html, draft.css));
   const [result, setResult] = useState<CheckResult | null>(null);

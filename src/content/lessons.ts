@@ -1,16 +1,20 @@
 import { units, type Unit } from './curriculum';
 import { exercises } from './exercises';
+import { m05Lessons } from './m05Lessons';
+import { guides } from './guides';
 
 export type SectionKind = 'learn' | 'practice' | 'challenge';
 export type LessonBlock = { title?: string; text: string; code?: string; items?: readonly { label: string; detail: string }[] };
 export type LessonSection =
   | { kind: 'learn'; status: 'content'; blocks: readonly LessonBlock[] }
   | { kind: 'practice' | 'challenge'; status: 'exercise'; exerciseId: string }
+  | { kind: 'practice' | 'challenge'; status: 'guide'; guideId: string }
+  | { kind: 'practice'; status: 'worksheet' }
   | { kind: 'practice'; status: 'activity'; activity: 'web-classification' | 'button-demo' | 'portfolio-parts' }
   | { kind: SectionKind; status: 'coming-soon'; message: string };
 export interface Lesson { unitId: string; objective: string; sections: readonly LessonSection[] }
 
-export const lessons: readonly Lesson[] = [
+const module01Lessons: readonly Lesson[] = [
   { unitId: '1.1', objective: 'Membedakan website, halaman web, browser, dan URL pada contoh sehari-hari.', sections: [
     { kind: 'learn', status: 'content', blocks: [
       { text: 'Website adalah kumpulan halaman web yang saling terhubung. Satu halaman web adalah satu tampilan yang dibuka di browser. Browser adalah aplikasi untuk membuka halaman web. URL adalah alamat untuk menuju halaman tertentu.' },
@@ -67,6 +71,7 @@ export const lessons: readonly Lesson[] = [
     { kind: 'challenge', status: 'exercise', exerciseId: 'c1-challenge' },
   ] },
 ];
+export const lessons: readonly Lesson[] = [...module01Lessons, ...m05Lessons];
 
 export const lessonFor = (unitId: string) => lessons.find(lesson => lesson.unitId === unitId);
 export function adjacentUnits(unitId: string): { previous?: Unit; next?: Unit } {
@@ -85,8 +90,10 @@ export function validateLessons() {
       if (section.status === 'content' && (!section.blocks.length || section.blocks.some(block => !block.text.trim() || (block.items && !block.items.length)))) throw new Error(`Empty content: ${lesson.unitId}`);
       if (section.status === 'coming-soon' && !section.message.trim()) throw new Error(`Empty section: ${lesson.unitId}`);
       if (section.status === 'exercise' && !exercises.some(exercise => exercise.id === section.exerciseId && exercise.unitId === lesson.unitId && exercise.section === section.kind)) throw new Error(`Invalid exercise section: ${lesson.unitId}`);
+      if (section.status === 'guide' && !guides.some(guide => guide.id === section.guideId && guide.unitId === lesson.unitId && guide.section === section.kind)) throw new Error(`Invalid guide section: ${lesson.unitId}`);
+      if (section.status === 'worksheet' && lesson.unitId !== '3.1') throw new Error(`Invalid worksheet: ${lesson.unitId}`);
     }
   }
-  if (lessons.length !== 5 || !units.filter(unit => unit.moduleId === '01').every(unit => ids.has(unit.id))) throw new Error('Module 01 lessons incomplete');
+  if (lessons.length !== 27 || !units.every(unit => ids.has(unit.id))) throw new Error('Curriculum lessons incomplete');
 }
 validateLessons();

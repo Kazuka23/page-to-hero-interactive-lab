@@ -43,17 +43,17 @@ describe('M01 foundation',()=>{
   expect(screen.getByRole('main').getAttribute('tabindex')).toBe('-1');
   expect(document.getElementById(screen.getByRole('button').getAttribute('aria-controls')!)).not.toBeNull();
  });
- it('preserves the canonical inventory',()=>{expect(validateCurriculum).not.toThrow();expect(modules.map(m=>m.unitIds.length)).toEqual([5,5,6,6,5]);expect(units.filter(u=>u.status==='available').map(u=>u.id)).toEqual(['1.1','1.2','1.3','1.4','1.5']);});
- it.each(units)('opens $id directly',u=>{open(unitPath(u));expect(screen.getByRole('heading',{level:1}).textContent).toBe(u.title);if(u.moduleId==='01') expect(screen.getByRole('tabpanel').textContent?.length).toBeGreaterThan(100);else expect(screen.getByRole('heading',{level:2,name:/belum tersedia/i})).toBeTruthy();});
+ it('preserves the canonical inventory',()=>{expect(validateCurriculum).not.toThrow();expect(modules.map(m=>m.unitIds.length)).toEqual([5,5,6,6,5]);expect(units.every(u=>u.status==='available')).toBe(true);});
+ it.each(units)('opens $id directly',u=>{open(unitPath(u));expect(screen.getByRole('heading',{level:1}).textContent).toBe(u.title);expect(screen.getByRole('tabpanel').textContent?.length).toBeGreaterThan(100);});
  it.each(['/missing','/modules/99','/learn/01/2.1','/learn/01/1.9'])('handles invalid route %s',path=>{open(path);expect(screen.getByRole('heading',{level:1}).textContent).toBe('Alamat ini tidak tersedia');expect(screen.getByRole('link',{name:'Buka kurikulum'})).toBeTruthy();});
  it('navigates from module overview to Unit 1.2',()=>{open('/modules/01');fireEvent.click(screen.getAllByRole('link',{name:'1.2 · HTML Basics'}).at(-1)!);expect(screen.getByRole('heading',{level:1}).textContent).toBe('HTML Basics');expect(screen.getByRole('link',{name:/1.2 · HTML BasicsSedang dibuka/}).getAttribute('aria-current')).toBe('page');});
  it('toggles the curriculum disclosure',()=>{open('/');const button=screen.getByRole('button');const before=button.getAttribute('aria-expanded');fireEvent.click(button);expect(button.getAttribute('aria-expanded')).not.toBe(before);});
 });
 
 describe('M02 learning engine',()=>{
- it('has five valid Module 01 lessons and ordered adjacent units',()=>{
+ it('has 27 valid lessons and ordered adjacent units',()=>{
   expect(validateLessons).not.toThrow();
-  expect(lessons.map(l=>l.unitId)).toEqual(['1.1','1.2','1.3','1.4','1.5']);
+  expect(lessons.map(l=>l.unitId)).toEqual(units.map(u=>u.id));
   expect(adjacentUnits('1.1')).toEqual({previous:undefined,next:units[1]});
   expect(adjacentUnits('1.5')).toEqual({previous:units[3],next:units[5]});
   expect(adjacentUnits('5.5')).toEqual({previous:units[25],next:undefined});

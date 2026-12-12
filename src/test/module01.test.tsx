@@ -12,10 +12,11 @@ function open(path: string) { render(<MemoryRouter initialEntries={[path]}><App 
 
 describe('M04 Module 01', () => {
   it('provides complete learning content and the intended activities for all five units', () => {
-    expect(lessons.map(lesson => lesson.unitId)).toEqual(['1.1', '1.2', '1.3', '1.4', '1.5']);
-    expect(lessons.every(lesson => lesson.sections[0].status === 'content')).toBe(true);
-    expect(lessons.every(lesson => lesson.sections.some(section => section.kind === 'practice'))).toBe(true);
-    expect(lessons.every(lesson => lesson.sections.every(section => section.status !== 'coming-soon'))).toBe(true);
+    const module01 = lessons.filter(lesson => lesson.unitId.startsWith('1.'));
+    expect(module01.map(lesson => lesson.unitId)).toEqual(['1.1', '1.2', '1.3', '1.4', '1.5']);
+    expect(module01.every(lesson => lesson.sections[0].status === 'content')).toBe(true);
+    expect(module01.every(lesson => lesson.sections.some(section => section.kind === 'practice'))).toBe(true);
+    expect(module01.every(lesson => lesson.sections.every(section => section.status !== 'coming-soon'))).toBe(true);
   });
   it('lets the learner classify a website term and retry after an incorrect answer', () => {
     open('/learn/01/1.1');
@@ -38,7 +39,7 @@ describe('M04 Module 01', () => {
     open('/modules/01');
     expect(screen.getByRole('heading', { name: c1Checkpoint.title })).toBeTruthy();
     expect(screen.getByText(c1Checkpoint.assessment)).toBeTruthy();
-    expect(screen.getByRole('link', { name: /Tantangan C1/ }).getAttribute('href')).toBe('/learn/01/1.5');
+    expect(screen.getByRole('link', { name: /Unit 1.5 untuk latihan checkpoint/ }).getAttribute('href')).toBe('/learn/01/1.5');
   });
   it('requires both HTML changes and both CSS changes in the C1 challenge', () => {
     const exercise = exercises.find(item => item.id === 'c1-challenge')!;

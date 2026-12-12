@@ -1,7 +1,7 @@
 import { Link, useParams } from 'react-router-dom';
 import { modules, units, unitPath } from '../../content/curriculum';
-import { c1Checkpoint } from '../../content/checkpoints';
-import { ActionLink, Notice, Panel } from '../../components/ui';
+import { checkpoints } from '../../content/checkpoints';
+import { ActionLink, Panel } from '../../components/ui';
 
 export function ModuleCards() {
   return <div className="grid gap-4 md:grid-cols-2">{modules.map(module => <Panel key={module.id}>
@@ -23,7 +23,7 @@ export function Dashboard() {
 
 export function Curriculum() {
   return <><h1>Kurikulum</h1><p className="intro">Lima modul menuju satu portfolio pribadi. Semua unit dapat dibuka tanpa urutan terkunci.</p>
-    <Notice /><ModuleCards /><h2 className="section">Daftar seluruh unit</h2>
+    <ModuleCards /><h2 className="section">Daftar seluruh unit</h2>
     {modules.map(module => <Panel key={module.id}><h3>{module.id} · {module.title}</h3><UnitList moduleId={module.id} /></Panel>)}</>;
 }
 
@@ -39,13 +39,13 @@ export function ModuleOverview() {
   const module = modules.find(item => item.id === moduleId);
   if (!module) return <NotFound />;
   return <><Link to="/curriculum">← Kurikulum</Link><p className="eyebrow section">Modul {module.id} · {module.unitIds.length} unit</p>
-    <h1>{module.title}</h1><p className="intro">{module.description}</p><Notice />
+    <h1>{module.title}</h1><p className="intro">{module.description}</p>
     <Panel><h2>Unit dalam modul</h2><UnitList moduleId={module.id} /></Panel>
-    {module.id === '01' ? <Panel><h2>{c1Checkpoint.title}</h2><p>{c1Checkpoint.introduction}</p>
-      <h3>Kriteria yang diamati tutor</h3><ul className="checkpoint-criteria">{c1Checkpoint.criteria.map(criterion => <li key={criterion}>{criterion}</li>)}</ul>
-      <h3>Pertanyaan lisan</h3><p>{c1Checkpoint.oralPrompt}</p><p>{c1Checkpoint.assessment}</p>
-      <Link to="/learn/01/1.5">Buka Unit 1.5 dan Tantangan C1 →</Link>
-    </Panel> : <Panel><h2>Checkpoint {module.competencyId}</h2><p>Penilaian dilakukan oleh tutor. Rincian checkpoint belum diimplementasikan.</p></Panel>}
+    <Panel><h2>{checkpoints[module.id].title}</h2><p>{checkpoints[module.id].introduction}</p>
+      <h3>Kriteria yang diamati tutor</h3><ul className="checkpoint-criteria">{checkpoints[module.id].criteria.map(criterion => <li key={criterion}>{criterion}</li>)}</ul>
+      <h3>Pertanyaan lisan</h3><p>{checkpoints[module.id].oralPrompt}</p><p>{checkpoints[module.id].assessment}</p>
+      <Link to={`/learn/${module.id}/${checkpoints[module.id].challengeUnitId}`}>Buka Unit {checkpoints[module.id].challengeUnitId} untuk latihan checkpoint →</Link>
+    </Panel>
   </>;
 }
 
