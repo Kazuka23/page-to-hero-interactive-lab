@@ -1,12 +1,13 @@
-import { Component, useEffect, useRef, useState, type PropsWithChildren } from 'react';
+import { Component, lazy, Suspense, useEffect, useRef, useState, type PropsWithChildren } from 'react';
 import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { BookOpen, BriefcaseBusiness, House, LayoutGrid, Library, X } from 'lucide-react';
 import { modules, units, unitPath } from '../content/curriculum';
 import { Curriculum, Dashboard, ModuleOverview, NotFound } from '../features/learning/Pages';
-import { LessonPage } from '../features/learning/LessonPage';
-import { PortfolioPage, PortfolioProvider } from '../features/portfolio/Portfolio';
-import { ResourcesPage } from '../features/learning/Resources';
+const LessonPage = lazy(() => import('../features/learning/LessonPage').then(module => ({ default: module.LessonPage })));
+import { PortfolioProvider } from '../features/portfolio/PortfolioState';
+const PortfolioPage = lazy(() => import('../features/portfolio/Portfolio').then(module => ({ default: module.PortfolioPage })));
+const ResourcesPage = lazy(() => import('../features/learning/Resources').then(module => ({ default: module.ResourcesPage })));
 import { ScrollEnhancements } from './ScrollEnhancements';
 
 class ErrorBoundary extends Component<PropsWithChildren, { failed: boolean }> {
@@ -22,6 +23,15 @@ const primaryLinks = [
   { to: '/portfolio', label: 'Portofolio', Icon: BriefcaseBusiness },
   { to: '/resources', label: 'Referensi', Icon: Library },
 ];
+
+// Run after suspended content commits so deep links receive the actual page title.
+function RouteTitle() {
+  const location = useLocation();
+  useEffect(() => {
+    document.title = (document.querySelector('#main h1')?.textContent ?? 'Page to Hero') + ' | Page to Hero';
+  }, [location.pathname]);
+  return null;
+}
 
 function Shell() {
   const [mobile, setMobile] = useState(() => window.matchMedia?.('(max-width: 899px)').matches ?? false);
@@ -45,7 +55,6 @@ function Shell() {
     return () => query.removeEventListener?.('change', onChange);
   }, []);
   useEffect(() => {
-    document.title = (main.current?.querySelector('h1')?.textContent ?? 'Page to Hero') + ' | Page to Hero';
     if (first.current) { first.current = false; return; }
     main.current?.focus({ preventScroll: true });
     if (navigator.userAgent?.includes('jsdom') === false) window.scrollTo(0, 0);
@@ -102,7 +111,7 @@ function Shell() {
       <div className="sidebar-region"><button ref={toggle} className="toggle" aria-label={open ? 'Sembunyikan kurikulum' : 'Tampilkan kurikulum'} aria-expanded={open} aria-controls="curriculum-nav" onClick={() => { setMobileNavOpen(false); setOpen(value => !value); }}><span className="two-line-icon" aria-hidden="true" /></button></div>
       <AnimatePresence>{open && isMobile() && <motion.button key="backdrop" className="drawer-backdrop" type="button" aria-label="Tutup kurikulum" onClick={closeDrawer} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduceMotion ? 0 : .2 }} />}</AnimatePresence>
       <motion.aside id="curriculum-nav" ref={drawer} className={open ? 'is-open' : ''} hidden={!open && !mobile} inert={!open && mobile} aria-hidden={!open && mobile ? true : undefined} role={open && mobile ? 'dialog' : undefined} aria-modal={open && mobile ? true : undefined} aria-label="Kurikulum" initial={false} animate={mobile ? { x: open ? '0%' : '-100%', opacity: open ? 1 : 0 } : { x: 0, opacity: 1 }} transition={{ duration: reduceMotion ? 0 : .27, ease: 'easeOut' }}><div className="drawer-head"><span>Kurikulum</span><button type="button" aria-label="Tutup kurikulum" onClick={closeDrawer}><X size={20} aria-hidden="true" /></button></div><nav aria-label="Modul dan unit">{modules.map(module => <div className="nav-module" key={module.id}><NavLink className="module-link" to={'/modules/' + module.id} onClick={() => { if (isMobile()) setOpen(false); }}><span className="module-number">{module.id}</span><span>{module.title}</span></NavLink><ul>{units.filter(unit => unit.moduleId === module.id).map(unit => <li key={unit.id}><NavLink to={unitPath(unit)} onClick={() => { if (isMobile()) setOpen(false); }}>{({ isActive }) => <><span className="unit-index">{unit.id}</span><span>{unit.title}{isActive && <span className="current">Sedang dibuka</span>}</span></>}</NavLink></li>)}</ul></div>)}</nav></motion.aside>
-      <main id="main" ref={main} tabIndex={-1} inert={mobile && (open || mobileNavOpen)}><Routes><Route path="/" element={<Dashboard />} /><Route path="/curriculum" element={<Curriculum />} /><Route path="/modules/:moduleId" element={<ModuleOverview />} /><Route path="/learn/:moduleId/:unitId" element={<LessonPage />} /><Route path="/portfolio" element={<PortfolioPage />} /><Route path="/resources" element={<ResourcesPage />} /><Route path="*" element={<NotFound />} /></Routes><footer>Interactive Lab · Belajar dan verifikasi bersama tutor.</footer></main>
+      <main id="main" ref={main} tabIndex={-1} inert={mobile && (open || mobileNavOpen)}><Suspense fallback={<p role="status">Memuat halaman?</p>}><RouteTitle /><Routes><Route path="/" element={<Dashboard />} /><Route path="/curriculum" element={<Curriculum />} /><Route path="/modules/:moduleId" element={<ModuleOverview />} /><Route path="/learn/:moduleId/:unitId" element={<LessonPage />} /><Route path="/portfolio" element={<PortfolioPage />} /><Route path="/resources" element={<ResourcesPage />} /><Route path="*" element={<NotFound />} /></Routes></Suspense><footer>Interactive Lab · Belajar dan verifikasi bersama tutor.</footer></main>
     </div>
   </>;
 }

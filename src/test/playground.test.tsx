@@ -71,6 +71,7 @@ function edit(value: string) {
 describe('M03 playground interaction', () => {
   it('retains each draft across lesson tabs and resets only the active exercise', async () => {
     render(<MemoryRouter initialEntries={['/learn/01/1.2']}><App /></MemoryRouter>);
+    await screen.findByRole('heading', {level:1});
     fireEvent.click(screen.getByRole('tab', { name: 'Latihan' }));
     edit('<h1>Latihan saya</h1><p>Paragraf awal.</p>');
     expect(screen.getByTitle('Pratinjau Ubah judul HTML').getAttribute('srcdoc')).not.toContain('Latihan saya');
@@ -87,8 +88,9 @@ describe('M03 playground interaction', () => {
     fireEvent.click(screen.getByRole('tab', { name: 'Tantangan' }));
     expect(document.querySelector('.cm-content')?.textContent).toContain('Judul awal');
   });
-  it('keeps the iframe sandbox empty', () => {
+  it('keeps the iframe sandbox empty', async () => {
     render(<MemoryRouter initialEntries={['/learn/01/1.3']}><App /></MemoryRouter>);
+    await screen.findByRole('heading', {level:1});
     fireEvent.click(screen.getByRole('tab', { name: 'Latihan' }));
     const frame = screen.getByTitle('Pratinjau Ubah warna CSS');
     expect(frame.getAttribute('sandbox')).toBe('');

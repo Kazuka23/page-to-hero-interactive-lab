@@ -8,18 +8,18 @@ import { c1Checkpoint } from '../content/checkpoints';
 import { validateExercise } from '../features/playground/validate';
 
 afterEach(cleanup);
-function open(path: string) { render(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>); }
+async function open(path: string) { render(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>); await screen.findByRole('heading', {level:1}); }
 
 describe('M04 Module 01', () => {
-  it('provides complete learning content and the intended activities for all five units', () => {
+  it('provides complete learning content and the intended activities for all five units', async () => {
     const module01 = lessons.filter(lesson => lesson.unitId.startsWith('1.'));
     expect(module01.map(lesson => lesson.unitId)).toEqual(['1.1', '1.2', '1.3', '1.4', '1.5']);
     expect(module01.every(lesson => lesson.sections[0].status === 'content')).toBe(true);
     expect(module01.every(lesson => lesson.sections.some(section => section.kind === 'practice'))).toBe(true);
     expect(module01.every(lesson => lesson.sections.every(section => section.status !== 'coming-soon'))).toBe(true);
   });
-  it('lets the learner classify a website term and retry after an incorrect answer', () => {
-    open('/learn/01/1.1');
+  it('lets the learner classify a website term and retry after an incorrect answer', async () => {
+    await open('/learn/01/1.1');
     fireEvent.click(screen.getByRole('tab', { name: 'Latihan' }));
     const question = screen.getByRole('group', { name: /Aplikasi yang kamu gunakan/ });
     fireEvent.click(question.querySelector('input[value="URL"]')!);
@@ -27,21 +27,21 @@ describe('M04 Module 01', () => {
     fireEvent.click(question.querySelector('input[value="Browser"]')!);
     expect(screen.getByText(/Tepat. Browser/)).toBeTruthy();
   });
-  it('runs the fixed JavaScript demonstration without showing an editor', () => {
-    open('/learn/01/1.4');
+  it('runs the fixed JavaScript demonstration without showing an editor', async () => {
+    await open('/learn/01/1.4');
     fireEvent.click(screen.getByRole('tab', { name: 'Latihan' }));
     expect(screen.getByText('Pesan awal: tombol belum ditekan.')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Ubah pesan' }));
     expect(screen.getByText('Pesan berubah setelah tombol ditekan.')).toBeTruthy();
     expect(screen.queryByText('Editor HTML')).toBeNull();
   });
-  it('shows C1 criteria as tutor assessed and links to the challenge', () => {
-    open('/modules/01');
+  it('shows C1 criteria as tutor assessed and links to the challenge', async () => {
+    await open('/modules/01');
     expect(screen.getByRole('heading', { name: c1Checkpoint.title })).toBeTruthy();
     expect(screen.getByText(c1Checkpoint.assessment)).toBeTruthy();
     expect(screen.getByRole('link', { name: /Unit 1.5 untuk latihan checkpoint/ }).getAttribute('href')).toBe('/learn/01/1.5');
   });
-  it('requires both HTML changes and both CSS changes in the C1 challenge', () => {
+  it('requires both HTML changes and both CSS changes in the C1 challenge', async () => {
     const exercise = exercises.find(item => item.id === 'c1-challenge')!;
     const starter = validateExercise(exercise, exercise.starter);
     expect(starter.status).toBe('revision');
