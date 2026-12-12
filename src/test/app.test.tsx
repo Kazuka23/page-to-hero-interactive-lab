@@ -22,7 +22,7 @@ describe('M01 foundation',()=>{
   open('/modules/'+m.id);
   expect(screen.getByRole('heading',{level:1}).textContent).toBe(m.title);
   const main=screen.getByRole('main');
-  expect(within(main).getAllByRole('listitem')).toHaveLength(m.unitIds.length);
+  expect(within(main).getByRole('heading',{name:'Unit dalam modul'}).closest('.panel')?.querySelectorAll('.unit-list li')).toHaveLength(m.unitIds.length);
   for(const id of m.unitIds) expect(main.querySelector(`a[href="/learn/${m.id}/${id}"]`)).not.toBeNull();
   expect(document.querySelector(`aside a[href="/modules/${m.id}"]`)?.getAttribute('aria-current')).toBe('page');
  });
@@ -43,15 +43,15 @@ describe('M01 foundation',()=>{
   expect(screen.getByRole('main').getAttribute('tabindex')).toBe('-1');
   expect(document.getElementById(screen.getByRole('button').getAttribute('aria-controls')!)).not.toBeNull();
  });
- it('preserves the canonical inventory',()=>{expect(validateCurriculum).not.toThrow();expect(modules.map(m=>m.unitIds.length)).toEqual([5,5,6,6,5]);expect(units.every(u=>u.status==='placeholder')).toBe(true);});
- it.each(units)('opens $id directly',u=>{open(unitPath(u));expect(screen.getByRole('heading',{level:1}).textContent).toBe(u.title);expect(screen.getByRole('heading',{level:2,name:/belum tersedia/i})).toBeTruthy();});
+ it('preserves the canonical inventory',()=>{expect(validateCurriculum).not.toThrow();expect(modules.map(m=>m.unitIds.length)).toEqual([5,5,6,6,5]);expect(units.filter(u=>u.status==='available').map(u=>u.id)).toEqual(['1.1','1.2','1.3','1.4','1.5']);});
+ it.each(units)('opens $id directly',u=>{open(unitPath(u));expect(screen.getByRole('heading',{level:1}).textContent).toBe(u.title);if(u.moduleId==='01') expect(screen.getByRole('tabpanel').textContent?.length).toBeGreaterThan(100);else expect(screen.getByRole('heading',{level:2,name:/belum tersedia/i})).toBeTruthy();});
  it.each(['/missing','/modules/99','/learn/01/2.1','/learn/01/1.9'])('handles invalid route %s',path=>{open(path);expect(screen.getByRole('heading',{level:1}).textContent).toBe('Alamat ini tidak tersedia');expect(screen.getByRole('link',{name:'Buka kurikulum'})).toBeTruthy();});
  it('navigates from module overview to Unit 1.2',()=>{open('/modules/01');fireEvent.click(screen.getAllByRole('link',{name:'1.2 · HTML Basics'}).at(-1)!);expect(screen.getByRole('heading',{level:1}).textContent).toBe('HTML Basics');expect(screen.getByRole('link',{name:/1.2 · HTML BasicsSedang dibuka/}).getAttribute('aria-current')).toBe('page');});
  it('toggles the curriculum disclosure',()=>{open('/');const button=screen.getByRole('button');const before=button.getAttribute('aria-expanded');fireEvent.click(button);expect(button.getAttribute('aria-expanded')).not.toBe(before);});
 });
 
 describe('M02 learning engine',()=>{
- it('has five valid Module 01 skeletons and ordered adjacent units',()=>{
+ it('has five valid Module 01 lessons and ordered adjacent units',()=>{
   expect(validateLessons).not.toThrow();
   expect(lessons.map(l=>l.unitId)).toEqual(['1.1','1.2','1.3','1.4','1.5']);
   expect(adjacentUnits('1.1')).toEqual({previous:undefined,next:units[1]});
@@ -62,17 +62,18 @@ describe('M02 learning engine',()=>{
   open('/learn/01/1.2');
   const tabs=screen.getAllByRole('tab');
   expect(tabs.map(t=>t.textContent)).toEqual(['Pelajari','Latihan','Tantangan']);
-  expect(screen.getByRole('tabpanel').textContent).toContain('Penjelasan');
+  expect(screen.getByRole('tabpanel').textContent).toContain('HTML menyusun isi halaman');
   fireEvent.click(screen.getByRole('tab',{name:'Latihan'}));
   expect(screen.getByRole('tabpanel').textContent).toContain('Ubah judul HTML');
   fireEvent.keyDown(screen.getByRole('tab',{name:'Latihan'}),{key:'ArrowRight'});
   expect(screen.getByRole('tab',{name:'Tantangan'}).getAttribute('aria-selected')).toBe('true');
   expect(screen.getByRole('tabpanel').textContent).toContain('Ubah judul dan paragraf');
  });
- it('shows concept-only skeleton without empty practice controls',()=>{
+ it('shows concept practice without an empty editor',()=>{
   open('/learn/01/1.1');
-  expect(screen.getAllByRole('tab').map(t=>t.textContent)).toEqual(['Pelajari']);
-  expect(screen.queryByRole('tab',{name:'Latihan'})).toBeNull();
+  expect(screen.getAllByRole('tab').map(t=>t.textContent)).toEqual(['Pelajari','Latihan']);
+  fireEvent.click(screen.getByRole('tab',{name:'Latihan'}));
+  expect(screen.getByRole('heading',{name:'Kenali bagian saat membuka web'})).toBeTruthy();
   expect(screen.queryByRole('textbox')).toBeNull();
  });
  it('keeps the lesson URL and selected panel while switching tabs',()=>{
@@ -82,7 +83,7 @@ describe('M02 learning engine',()=>{
   expect(screen.getByRole('tab',{name:'Latihan'}).getAttribute('aria-selected')).toBe('true');
   fireEvent.click(screen.getByRole('link',{name:/Berikutnya: 1.4/}));
   expect(screen.getByRole('heading',{level:1}).textContent).toBe('JavaScript Introduction');
-  expect(screen.getAllByRole('tab')).toHaveLength(1);
+  expect(screen.getAllByRole('tab')).toHaveLength(2);
  });
  it('labels the first and last boundaries without dead links',()=>{
   open('/learn/05/5.5');

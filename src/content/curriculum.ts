@@ -1,5 +1,5 @@
 export interface Module { id: string; order: number; title: string; description: string; competencyId: string; unitIds: string[] }
-export interface Unit { id: string; moduleId: string; order: number; title: string; status: 'placeholder' }
+export interface Unit { id: string; moduleId: string; order: number; title: string; status: 'available' | 'placeholder' }
 export const modules: Module[] = [
   {
     "id": "01",
@@ -80,35 +80,35 @@ export const units: Unit[] = [
     "moduleId": "01",
     "order": 1,
     "title": "Website & Browser",
-    "status": "placeholder"
+    "status": "available"
   },
   {
     "id": "1.2",
     "moduleId": "01",
     "order": 2,
     "title": "HTML Basics",
-    "status": "placeholder"
+    "status": "available"
   },
   {
     "id": "1.3",
     "moduleId": "01",
     "order": 3,
     "title": "CSS Basics",
-    "status": "placeholder"
+    "status": "available"
   },
   {
     "id": "1.4",
     "moduleId": "01",
     "order": 4,
     "title": "JavaScript Introduction",
-    "status": "placeholder"
+    "status": "available"
   },
   {
     "id": "1.5",
     "moduleId": "01",
     "order": 5,
     "title": "Portfolio Anatomy",
-    "status": "placeholder"
+    "status": "available"
   },
   {
     "id": "2.1",
