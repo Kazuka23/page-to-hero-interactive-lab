@@ -2,13 +2,16 @@ import { Link, useParams } from 'react-router-dom';
 import { modules, units, unitPath } from '../../content/curriculum';
 import { checkpoints } from '../../content/checkpoints';
 import { ActionLink, Panel } from '../../components/ui';
+import { motion, useReducedMotion } from 'motion/react';
+import { ArrowUpRight } from 'lucide-react';
 
 export function ModuleCards() {
-  return <div className="grid gap-4 md:grid-cols-2">{modules.map(module => <Panel key={module.id}>
+  const reduceMotion = useReducedMotion();
+  return <div className="module-grid">{modules.map((module, index) => <motion.div key={module.id} className="module-card" initial={reduceMotion ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .38, delay: Math.min(index, 4) * .045 }} whileHover={reduceMotion ? undefined : { y: -3 }}><Panel>
     <p className="eyebrow">Modul {module.id} · {module.unitIds.length} unit</p>
     <h2><Link to={'/modules/' + module.id}>{module.title}</Link></h2><p>{module.description}</p>
-    <Link to={'/modules/' + module.id}>Lihat modul →</Link>
-  </Panel>)}</div>;
+    <Link className="card-action" to={'/modules/' + module.id}>Lihat modul <ArrowUpRight size={17} aria-hidden="true" /></Link>
+  </Panel></motion.div>)}</div>;
 }
 
 export function Dashboard() {
@@ -18,12 +21,12 @@ export function Dashboard() {
     <div className="section"><Panel><h2>Belajar bersama tutor</h2><p>5 modul · 27 unit · Sesi inti 90 menit</p>
       <p>Jumlah pertemuan fleksibel. Kompetensi C1–C5 dinilai oleh tutor, bukan dari jumlah halaman yang dibuka.</p>
       <p>Target akhir: portfolio dengan HTML, CSS, dan JavaScript serta Basic Maintenance tanpa AI.</p></Panel></div>
-    <h2>Peta belajar</h2><ModuleCards /></>;
+    <h2 data-word-reveal>Peta belajar</h2><ModuleCards /></>;
 }
 
 export function Curriculum() {
   return <><h1>Kurikulum</h1><p className="intro">Lima modul menuju satu portfolio pribadi. Semua unit dapat dibuka tanpa urutan terkunci.</p>
-    <ModuleCards /><h2 className="section">Daftar seluruh unit</h2>
+    <ModuleCards /><h2 data-word-reveal className="section">Daftar seluruh unit</h2>
     {modules.map(module => <Panel key={module.id}><h3>{module.id} · {module.title}</h3><UnitList moduleId={module.id} /></Panel>)}</>;
 }
 

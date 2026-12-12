@@ -21,7 +21,7 @@ function CodeEditor({ file, value, onChange, label }: { file: FileKind; value: s
     const editor = new EditorView({ parent: host.current, state: EditorState.create({ doc: value, extensions: [basicSetup, file === 'html' ? html() : css(),
       EditorView.lineWrapping, EditorView.contentAttributes.of({ 'aria-label': label }),
       EditorView.updateListener.of(update => { if (update.docChanged) onChangeRef.current(update.state.doc.toString()); }),
-      EditorView.theme({ '&': { backgroundColor: '#0F172A', color: '#E2E8F0', minHeight: '260px' }, '.cm-content': { fontFamily: 'ui-monospace, Consolas, monospace', fontSize: '14px' }, '.cm-gutters': { backgroundColor: '#0F172A', color: '#94A3B8', border: 'none' }, '.cm-cursor': { borderLeftColor: '#E2E8F0' }, '.cm-activeLine': { backgroundColor: '#1E293B' }, '.cm-selectionBackground': { backgroundColor: '#1D4ED8 !important' } })] }) });
+      EditorView.theme({ '&': { backgroundColor: '#12221B', color: '#F1F5EE', minHeight: '260px' }, '.cm-content': { fontFamily: 'ui-monospace, Consolas, monospace', fontSize: '14px' }, '.cm-gutters': { backgroundColor: '#12221B', color: '#B4C9BC', border: 'none' }, '.cm-cursor': { borderLeftColor: '#F1F5EE' }, '.cm-activeLine': { backgroundColor: '#214030' }, '.cm-selectionBackground': { backgroundColor: '#37684E !important' } })] }) });
     view.current = editor;
     return () => { editor.destroy(); view.current = null; };
   }, [file, label]);

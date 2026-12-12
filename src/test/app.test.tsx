@@ -29,11 +29,11 @@ describe('M01 foundation',()=>{
  it('starts mobile navigation closed and closes it after choosing a unit',()=>{
   vi.stubGlobal('matchMedia',(query:string)=>({matches:query.includes('max-width'),addListener:()=>{},removeListener:()=>{},addEventListener:()=>{},removeEventListener:()=>{}}));
   open('/');
-  const toggle=screen.getByRole('button');
+  const toggle=screen.getByRole('button',{name:'Tampilkan kurikulum'});
   expect(toggle.getAttribute('aria-expanded')).toBe('false');
   expect(screen.queryByRole('navigation',{name:'Modul dan unit'})).toBeNull();
   fireEvent.click(toggle);
-  fireEvent.click(screen.getByRole('link',{name:'1.2 · HTML Basics'}));
+  fireEvent.click(document.querySelector('aside a[href="/learn/01/1.2"]')!);
   expect(toggle.getAttribute('aria-expanded')).toBe('false');
   expect(document.activeElement).toBe(screen.getByRole('main'));
  });
@@ -41,13 +41,13 @@ describe('M01 foundation',()=>{
   open('/');
   expect(screen.getByRole('link',{name:'Lewati ke konten'}).getAttribute('href')).toBe('#main');
   expect(screen.getByRole('main').getAttribute('tabindex')).toBe('-1');
-  expect(document.getElementById(screen.getByRole('button').getAttribute('aria-controls')!)).not.toBeNull();
+  expect(document.getElementById(screen.getByRole('button',{name:'Sembunyikan kurikulum'}).getAttribute('aria-controls')!)).not.toBeNull();
  });
  it('preserves the canonical inventory',()=>{expect(validateCurriculum).not.toThrow();expect(modules.map(m=>m.unitIds.length)).toEqual([5,5,6,6,5]);expect(units.every(u=>u.status==='available')).toBe(true);});
  it.each(units)('opens $id directly',u=>{open(unitPath(u));expect(screen.getByRole('heading',{level:1}).textContent).toBe(u.title);expect(screen.getByRole('tabpanel').textContent?.length).toBeGreaterThan(100);});
  it.each(['/missing','/modules/99','/learn/01/2.1','/learn/01/1.9'])('handles invalid route %s',path=>{open(path);expect(screen.getByRole('heading',{level:1}).textContent).toBe('Alamat ini tidak tersedia');expect(screen.getByRole('link',{name:'Buka kurikulum'})).toBeTruthy();});
- it('navigates from module overview to Unit 1.2',()=>{open('/modules/01');fireEvent.click(screen.getAllByRole('link',{name:'1.2 · HTML Basics'}).at(-1)!);expect(screen.getByRole('heading',{level:1}).textContent).toBe('HTML Basics');expect(screen.getByRole('link',{name:/1.2 · HTML BasicsSedang dibuka/}).getAttribute('aria-current')).toBe('page');});
- it('toggles the curriculum disclosure',()=>{open('/');const button=screen.getByRole('button');const before=button.getAttribute('aria-expanded');fireEvent.click(button);expect(button.getAttribute('aria-expanded')).not.toBe(before);});
+ it('navigates from module overview to Unit 1.2',()=>{open('/modules/01');fireEvent.click(screen.getByRole('main').querySelector('a[href="/learn/01/1.2"]')!);expect(screen.getByRole('heading',{level:1}).textContent).toBe('HTML Basics');expect(document.querySelector('aside a[href="/learn/01/1.2"]')?.getAttribute('aria-current')).toBe('page');});
+ it('toggles the curriculum disclosure',()=>{open('/');const button=screen.getByRole('button',{name:'Sembunyikan kurikulum'});const before=button.getAttribute('aria-expanded');fireEvent.click(button);expect(button.getAttribute('aria-expanded')).not.toBe(before);});
 });
 
 describe('M02 learning engine',()=>{

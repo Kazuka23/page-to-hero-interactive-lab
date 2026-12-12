@@ -36,7 +36,7 @@ describe('M05 full curriculum', () => {
     open('/learn/03/3.1');
     fireEvent.click(screen.getByRole('tab', { name: 'Latihan' }));
     fireEvent.change(screen.getByLabelText(/Tujuan portfolio/), { target: { value: 'Menampilkan karya nyata' } });
-    fireEvent.click(screen.getByRole('link', { name: 'Portfolio' }));
+    fireEvent.click(screen.getByRole('link', { name: 'Portofolio' }));
     expect((screen.getByLabelText(/Tujuan portfolio/) as HTMLTextAreaElement).value).toBe('Menampilkan karya nyata');
     expect(screen.getByText(/Semua jawaban disimpan sementara/)).toBeTruthy();
     expect(screen.getByLabelText(/Lokasi folder lokal/)).toBeTruthy();
