@@ -3,6 +3,8 @@ import { Link, useParams } from 'react-router-dom';
 import { Panel } from '../../components/ui';
 import { units, unitPath } from '../../content/curriculum';
 import { adjacentUnits, lessonFor, type Lesson, type SectionKind } from '../../content/lessons';
+import { exercises } from '../../content/exercises';
+import { Playground } from '../playground/Playground';
 import { NotFound } from './Pages';
 
 const labels: Record<SectionKind, string> = { learn: 'Pelajari', practice: 'Latihan', challenge: 'Tantangan' };
@@ -26,9 +28,11 @@ function LessonReader({ lesson }: { lesson: Lesson }) {
       {lesson.sections.map(item => <button key={item.kind} id={`tab-${lesson.unitId}-${item.kind}`} type="button" role="tab" aria-selected={active === item.kind} aria-controls={`panel-${lesson.unitId}-${item.kind}`} tabIndex={active === item.kind ? 0 : -1} onClick={() => setActive(item.kind)} onKeyDown={event => onTabKey(event, item.kind)}>{labels[item.kind]}</button>)}
     </div>
     {lesson.sections.map(section => <div key={section.kind} id={`panel-${lesson.unitId}-${section.kind}`} role="tabpanel" aria-labelledby={`tab-${lesson.unitId}-${section.kind}`} tabIndex={0} hidden={active !== section.kind}>
-      <h2>{labels[section.kind]} · Belum tersedia</h2>
-      <p>{section.message}</p>
-      <p className="muted">Materi dan aktivitas lengkap menunggu milestone berikutnya. Belum ada latihan atau penilaian pada halaman ini.</p>
+      {section.status === 'exercise' ? active === section.kind && <Playground exercise={exercises.find(item => item.id === section.exerciseId)!} /> : <>
+        <h2>{labels[section.kind]} · Belum tersedia</h2>
+        <p>{section.message}</p>
+        <p className="muted">Materi dan aktivitas lengkap menunggu milestone berikutnya. Belum ada latihan atau penilaian pada halaman ini.</p>
+      </>}
     </div>)}
   </Panel>;
 }

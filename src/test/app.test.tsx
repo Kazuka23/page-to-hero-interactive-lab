@@ -27,7 +27,7 @@ describe('M01 foundation',()=>{
   expect(document.querySelector(`aside a[href="/modules/${m.id}"]`)?.getAttribute('aria-current')).toBe('page');
  });
  it('starts mobile navigation closed and closes it after choosing a unit',()=>{
-  vi.stubGlobal('matchMedia',(query:string)=>({matches:query.includes('max-width')}));
+  vi.stubGlobal('matchMedia',(query:string)=>({matches:query.includes('max-width'),addListener:()=>{},removeListener:()=>{},addEventListener:()=>{},removeEventListener:()=>{}}));
   open('/');
   const toggle=screen.getByRole('button');
   expect(toggle.getAttribute('aria-expanded')).toBe('false');
@@ -64,10 +64,10 @@ describe('M02 learning engine',()=>{
   expect(tabs.map(t=>t.textContent)).toEqual(['Pelajari','Latihan','Tantangan']);
   expect(screen.getByRole('tabpanel').textContent).toContain('Penjelasan');
   fireEvent.click(screen.getByRole('tab',{name:'Latihan'}));
-  expect(screen.getByRole('tabpanel').textContent).toContain('Latihan untuk unit ini belum tersedia');
+  expect(screen.getByRole('tabpanel').textContent).toContain('Ubah judul HTML');
   fireEvent.keyDown(screen.getByRole('tab',{name:'Latihan'}),{key:'ArrowRight'});
   expect(screen.getByRole('tab',{name:'Tantangan'}).getAttribute('aria-selected')).toBe('true');
-  expect(screen.getByRole('tabpanel').textContent).toContain('Tantangan untuk unit ini belum tersedia');
+  expect(screen.getByRole('tabpanel').textContent).toContain('Ubah judul dan paragraf');
  });
  it('shows concept-only skeleton without empty practice controls',()=>{
   open('/learn/01/1.1');

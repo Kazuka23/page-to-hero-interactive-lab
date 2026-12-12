@@ -1,6 +1,6 @@
 ﻿# Page to Hero Interactive Lab
 
-M02 learning engine for MSI Course / Dengklek Tech. Module 01 has five typed lesson skeletons with explicit unavailable sections. No playground or complete lesson content is present.
+M03 playground engine for MSI Course / Dengklek Tech. Module 01 retains five lesson skeletons; units 1.2 and 1.3 now have technical HTML/CSS practice and challenge fixtures. Tutor-approved lesson content remains for M04.
 
 ## Run locally
 
@@ -25,6 +25,16 @@ Direct dependency versions are pinned in package.json. Dependencies have now bee
 - src/test/app.test.tsx: inventory and navigation smoke tests.
 - src/content/lessons.ts: typed Module 01 lesson skeletons, schema checks and adjacent unit lookup.
 - src/features/learning/LessonPage.tsx: reusable lesson reader, section tabs and Previous/Next navigation.
+- src/content/exercises.ts: typed Module 01 exercise fixtures and declarative rules.
+- src/features/playground/: CodeMirror editor, in-memory drafts, safe preview, and validator.
+- src/test/playground.test.tsx: exercise, preview and interaction tests.
+- scripts/browser-security-check.js: Playwright CLI Edge browser safety and interaction check.
+
+## M03 playground boundary
+
+The preview is a `srcdoc` iframe with an empty `sandbox` attribute and a restrictive CSP. The HTML parser permits only basic teaching tags and `id`/`class` attributes. Scripts, links, forms, images, frames and other active elements are omitted. CSS preview permits only `body`, `h1`, `p`, `*` selectors and `color`, `background-color`, `font-size` properties; at-rules and resource references are removed before rendering. Each HTML/CSS file has a 20,000-character preview and validation limit. Drafts are held only in app memory per exercise ID; a full page reload clears them. Reset affects the active exercise. Validation uses HTML structure and a limited CSS selector/property cascade for these M03 fixtures; more complex selectors need a future rule design or tutor check. An automatic pass is only exercise feedback, never a competency award.
+
+With the dev server running and Edge available, run `playwright-cli run-code --filename=scripts/browser-security-check.js` to check browser isolation, CSS validation, draft retention and reset. Browser security behavior should also be reviewed in Firefox/Chrome during M06.
 
 Routes include /, /curriculum, /modules/01 and /learn/01/1.2. IDs cover all five modules and 27 units. Invalid and mismatched IDs have not-found recovery. Portfolio and resources are deferred.
 
@@ -55,5 +65,7 @@ The owner assignment authorizes M01 despite historical documentation-only notes.
 Tooling references: https://vite.dev/guide/ , https://tailwindcss.com/docs/installation/using-vite , https://reactrouter.com/start/declarative/installation .
 
 M02 verification: 47 Vitest tests, typecheck and production build passed. The five Module 01 lessons expose only declared tabs; all 27 units remain navigable. Browser layout and keyboard behavior still need a real browser review. Stop at M02 and await owner review before M03.
+
+M03 verification (2026-12-12): 56 Vitest tests, strict TypeScript typecheck, and Vite build passed. The Edge browser check passed for blocked scripts, forms, links, frames, image and CSS external resource requests; it also confirmed CSS answer feedback, draft retention, scoped reset, and mobile Code/Preview switching. JSDOM logs CSS parsing warnings during component tests, and Vite reports a 1,039 kB JavaScript chunk. `npm audit --omit=dev --audit-level=high` still reports two high advisories in the preexisting React Router 7.9.6 dependency; patched PostCSS 8.5.35 has no remaining production advisory in that audit. Cross-browser and tutor-led teaching review remain for later milestones.
 
 
